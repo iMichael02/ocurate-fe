@@ -128,7 +128,11 @@ h2 { font-size: 18px; }
 
 /* ===== Session screen (reading): the Passage fills the viewport ===== */
 body.in-session .topbar { display: none; }
-#screen-session { padding: 0; align-items: stretch; position: relative; }
+#screen-session {
+  padding: 0; align-items: stretch; position: relative;
+  --bar-h: 56px; /* height of each reading bar, kept free above and below the Passage */
+  --pad: 24px;   /* space around the Passage and inside the bars */
+}
 /* Kept in the layout (not display:none) so MediaPipe keeps getting frames; never visible. */
 .sr-video {
   position: absolute; width: 1px; height: 1px;
@@ -138,7 +142,9 @@ body.in-session .topbar { display: none; }
 /* Each Braille Cell is its own box so the browser can measure its rectangle. */
 .passage {
   /* Cells scale so the whole Passage fills the viewport (set --cols and --rows from JS). */
-  --cell-w: min(calc((100vw - 48px) / var(--cols)), calc((100vh - 160px) / var(--rows) / 1.4));
+  --cell-w: min(
+    calc((100vw - 2 * var(--pad)) / var(--cols)),
+    calc((100vh - 2 * var(--bar-h) - 2 * var(--pad)) / var(--rows) / 1.4));
   flex: 1;
   display: grid;
   gap: 6px 2px;
@@ -149,7 +155,9 @@ body.in-session .topbar { display: none; }
 /* A custom property takes any value, so the vh fallback needs @supports (see body.in-session). */
 @supports (height: 100svh) {
   .passage {
-    --cell-w: min(calc((100vw - 48px) / var(--cols)), calc((100svh - 160px) / var(--rows) / 1.4));
+    --cell-w: min(
+      calc((100vw - 2 * var(--pad)) / var(--cols)),
+      calc((100svh - 2 * var(--bar-h) - 2 * var(--pad)) / var(--rows) / 1.4));
   }
 }
 .cell {
@@ -166,7 +174,7 @@ body.in-session .topbar { display: none; }
 /* ===== Reading indicators ===== */
 .read-bar {
   position: absolute; left: 0; right: 0;
-  height: 56px; padding: 0 24px;
+  height: var(--bar-h); padding: 0 var(--pad);
   display: flex; align-items: center; gap: 24px;
 }
 .read-bar-top { top: 0; justify-content: space-between; }
@@ -273,3 +281,11 @@ body.in-session .topbar { display: none; }
 .result-list li span { color: var(--muted); }
 .result-note { margin: -8px 0 20px; text-align: left; line-height: 1.5; }
 
+
+/* ===== Small screens (600px and less) ===== */
+@media (max-width: 600px) {
+  /* The four reading stats go on two lines, so the top bar is taller. */
+  #screen-session { --bar-h: 64px; --pad: 16px; }
+  .read-bar-top { flex-wrap: wrap; justify-content: space-around; align-content: center; gap: 2px 16px; }
+  .read-stat { font-size: 14px; gap: 6px; }
+}
