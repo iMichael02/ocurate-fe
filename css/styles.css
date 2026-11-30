@@ -302,4 +302,12 @@ body.in-session .topbar { display: none; }
   /* Calibration guide and result: less space around the text so it fits a phone. */
   .calib-guide { padding: 16px; }
   .guide-card p { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+  /* Start screen: less side space, the top bar can wrap, and the btns are stacked, full width. */
+  .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+  .badge { white-space: nowrap; }
+  .screen { padding: 16px; } /* #screen-session keeps 0, its id rule wins */
+  .card { padding: 16px; }
+  .actions { flex-direction: column; }
+  /* Touch size for every btn on small screens. */
+  .btn { min-width: 44px; min-height: 44px; }
 }
