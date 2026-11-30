@@ -222,10 +222,13 @@ body.in-session .topbar { display: none; }
 .calib-failed {
   position: absolute; bottom: 12%; left: 50%;
   transform: translateX(-50%);
+  width: min(480px, calc(100% - 32px)); /* without it the text wraps into a narrow column */
   text-align: center;
 }
 
 /* ===== Calibration guide (separate screen before the dots) ===== */
+/* The guide and the calibration result must fit the screen: they cannot scroll, because any
+   scroll after the Cell Layout is sent abandons the Session (js/session/guards.js). */
 .calib-guide {
   position: fixed; inset: 0; z-index: 60;
   background: #0f172a; color: #fff;
@@ -288,4 +291,7 @@ body.in-session .topbar { display: none; }
   #screen-session { --bar-h: 64px; --pad: 16px; }
   .read-bar-top { flex-wrap: wrap; justify-content: space-around; align-content: center; gap: 2px 16px; }
   .read-stat { font-size: 14px; gap: 6px; }
+  /* Calibration guide and result: less space around the text so it fits a phone. */
+  .calib-guide { padding: 16px; }
+  .guide-card p { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
 }
