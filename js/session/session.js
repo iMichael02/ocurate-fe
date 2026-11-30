@@ -14,7 +14,8 @@ import { showCalibrationGuide, onCalibrationStatus } from "../calibration/calibr
 import {
   showScreen, resetSessionUi, stopRecording, showResults, endSession, abandonText,
 } from "../ui/session-ui.js";
-import { renderPassage, measureLayout } from "./layout.js";
+import { renderPassage, measureLayout, sessionViewport } from "./layout.js";
+import { MIN_CELL_PX, cellsBigEnough } from "./cell-size.js";
 import { cursorCheck } from "./accuracy.js";
 import { safeSend } from "./send.js";
 import { frameLoop } from "./frames.js";
@@ -26,11 +27,26 @@ import { frameLoop } from "./frames.js";
 export async function startSession(showError) {
   const params = new URLSearchParams(location.search);
 
-  let token = null;
+  const passageId = params.get("passage") ?? "default";
   if (!CONFIG.useMock) {
-    const passageId = params.get("passage") ?? "default";
     try {
       state.passage = await loadPassage(CONFIG.serviceHttpUrl, passageId);
+    } catch (err) {
+      return showError(err.message);
+    }
+  }
+
+  // Checked before the token is created: a screen that is too small never starts a Session.
+  if (!cellsBigEnough(sessionViewport(), state.passage)) {
+    return showError(
+      `On this screen the Braille Cells would be smaller than ${MIN_CELL_PX} px, too small for the `
+      + "reading test. Make the window bigger or use a bigger screen. On a phone, try turning it sideways.",
+    );
+  }
+
+  let token = null;
+  if (!CONFIG.useMock) {
+    try {
       // Created last: the token is single-use and expires within a minute.
       ({ token } = await createSession(CONFIG.webServerUrl, passageId));
     } catch (err) {
