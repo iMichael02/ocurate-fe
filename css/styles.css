@@ -21,7 +21,9 @@ html, body { margin: 0; }
 /* The start screen scrolls when the window is short. The Session screen must not scroll
    (a scroll abandons the Session), so it locks the viewport to the window. */
 body { min-height: 100vh; }
-body.in-session { height: 100vh; overflow: hidden; }
+/* svh is the viewport with the mobile address bar shown. It does not change when the bar moves,
+   so the Cells keep their place and always fit. dvh would move them. vh is the fallback. */
+body.in-session { height: 100vh; height: 100svh; overflow: hidden; }
 html:has(body.in-session) { overflow: hidden; }
 
 body {
@@ -143,6 +145,12 @@ body.in-session .topbar { display: none; }
   justify-content: center;
   align-content: center;
   user-select: none;
+}
+/* A custom property takes any value, so the vh fallback needs @supports (see body.in-session). */
+@supports (height: 100svh) {
+  .passage {
+    --cell-w: min(calc((100vw - 48px) / var(--cols)), calc((100svh - 160px) / var(--rows) / 1.4));
+  }
 }
 .cell {
   width: var(--cell-w); height: calc(var(--cell-w) * 1.36);
