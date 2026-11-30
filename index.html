@@ -82,7 +82,7 @@
     </div>
 
     <!-- Calibration guide: its own screen, shown before the dots -->
-    <div id="calib-guide" class="calib-guide hidden" role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
+    <div id="calib-guide" class="calib-guide hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-text">
       <div class="guide-card">
         <h2 id="guide-title">Calibration</h2>
         <p id="guide-text">
@@ -154,9 +154,9 @@
   </div>
 
   <!-- ===== Abandoned modal ===== -->
-  <div id="modal-abandoned" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="modal-abandoned" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="abandoned-title" aria-describedby="abandoned-text">
     <div class="modal-card">
-      <h2>Session ended</h2>
+      <h2 id="abandoned-title">Session ended</h2>
       <p id="abandoned-text" class="muted"></p>
       <button id="btn-abandoned-ok" class="btn btn-primary btn-block">Start over</button>
     </div>
