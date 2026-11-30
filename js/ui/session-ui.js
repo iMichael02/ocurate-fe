@@ -46,6 +46,9 @@ export function showResults(r) {
   $("res-cursor-row").classList.toggle("hidden", state.cursorCheck == null);
   if (state.cursorCheck != null) $("res-cursor").textContent = formatCells(state.cursorCheck);
   $("modal").classList.remove("hidden");
+  // Focus goes into the dialog for keyboard and screen reader use. preventScroll keeps the
+  // results at the top when the card is taller than a short screen.
+  $("btn-again").focus({ preventScroll: true });
 }
 
 export function endSession(text) {
@@ -56,6 +59,7 @@ export function endSession(text) {
   $("calib-ready").classList.add("hidden");
   $("abandoned-text").textContent = text;
   $("modal-abandoned").classList.remove("hidden");
+  $("btn-abandoned-ok").focus();
 }
 
 export function abandonText(reason) {
