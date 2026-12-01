@@ -75,6 +75,18 @@ If the page cannot connect:
 | "Could not reach the gaze-analysis service" | The WebSocket was refused: the page's origin is not in `OCURATE_ALLOWED_ORIGINS`. Open the page as `localhost` (not `127.0.0.1`), or list that origin. |
 | Session ends right after the click | The token expired or was used already: click **Start reading test** again. Also happens when uvicorn runs with `--reload` and `OCURATE_DEV_MODE=1`. |
 
+## Screen size
+
+- **Breakpoint:** one at 600px wide (`@media (max-width: 600px)` in `css/styles.css`). Under it the start btns are stacked and at least 44x44px, the reading stats wrap on two lines, and there is less space around the Passage and the dialogs. Above 600px the layout is the same as before (btns stay 42px tall).
+- **Session height:** the Session screen uses `100svh` (the viewport with the mobile address bar shown), with `100vh` as fallback. The page never scrolls during a Session.
+- **Min Cell size:** 32px wide and tall, in `MIN_CELL_PX` (`js/session/cell-size.js`). It is provisional. It is a min for the Cell Layout to be measurable, not a guarantee of gaze accuracy.
+- **Screen too small:** when **Start reading test** is clicked, the page works out the Cell size for the current window. If it is under 32px, no Session is created (no token, no socket) and the start screen says to use a bigger window or screen, or to turn the phone sideways. `cell-size.js` copies the `--cell-w` formula from the CSS, so change both together.
+- **Limits:**
+  - The mobile address bar can still end a Session: when it shows or hides, the browser fires `resize`, which sends `viewport_changed`. CSS can't stop that.
+  - Rotating the screen during a Session ends it too (the msg says so). Rotating after the click on Start but before the Cell Layout is sent is not caught: the size check used the old orientation.
+  - Screens under about 300px tall can cut the calibration guide and result, which can't scroll during a Session.
+  - Not tested on a real phone yet, only in Chrome at fixed sizes.
+
 ## Test
 
 ```
@@ -105,6 +117,7 @@ CI runs the same lint and tests on every push.
 | `js/session/layout.js` | Draws the Passage and measures the `layout` message |
 | `js/session/guards.js` | Resize/scroll/fullscreen, Escape and mock-pointer listeners |
 | `js/session/send.js` | Sends a message; a broken socket ends the Session |
+| `js/session/cell-size.js` | Min Cell size (32px) and the check that blocks Start on a too small screen (no DOM) |
 | `js/session/accuracy.js` | Gaze accuracy figures: calibration error and cursor check in Cells (no DOM) |
 | `js/calibration/calibration-flow.js` | The 16-dot calibration and the service's verdict |
 | `js/reading/reading-ui.js` | Live reading feedback (fixated Cell, progress) |
