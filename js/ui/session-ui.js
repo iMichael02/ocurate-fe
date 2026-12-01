@@ -2,6 +2,7 @@
 
 import { $, state, setPhase } from "../state.js";
 import { formatCells } from "../session/accuracy.js";
+import { openDialog, closeDialog } from "./focus-trap.js";
 
 export function showScreen(name) {
   $("screen-start").classList.toggle("hidden", name !== "start");
@@ -45,10 +46,9 @@ export function showResults(r) {
   // No valid cursor sample: the line is left out, never shown as zero.
   $("res-cursor-row").classList.toggle("hidden", state.cursorCheck == null);
   if (state.cursorCheck != null) $("res-cursor").textContent = formatCells(state.cursorCheck);
-  $("modal").classList.remove("hidden");
-  // Focus goes into the dialog for keyboard and screen reader use. preventScroll keeps the
-  // results at the top when the card is taller than a short screen.
-  $("btn-again").focus({ preventScroll: true });
+  // Focus goes into the dialog and stays there. preventScroll (in openDialog) keeps the results at
+  // the top when the card is taller than a short screen.
+  openDialog($("modal"), $("btn-again"));
 }
 
 export function endSession(text) {
@@ -56,10 +56,11 @@ export function endSession(text) {
   setPhase("ended");
   stopRecording();
   $("calibration").classList.add("hidden");
-  $("calib-ready").classList.add("hidden");
+  // Close the calibration dialogs first, so their focus traps do not make this one inert.
+  closeDialog($("calib-ready"));
+  closeDialog($("calib-guide"));
   $("abandoned-text").textContent = text;
-  $("modal-abandoned").classList.remove("hidden");
-  $("btn-abandoned-ok").focus();
+  openDialog($("modal-abandoned"), $("btn-abandoned-ok"));
 }
 
 export function abandonText(reason) {
