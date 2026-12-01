@@ -65,7 +65,7 @@ export function endSession(text) {
 export function abandonText(reason) {
   return {
     quit: "You quit the session. Nothing was saved.",
-    viewport_changed: "The window size changed, so the calibration no longer fits. Please recalibrate.",
+    viewport_changed: "The window size changed (for example the screen was rotated), so the calibration no longer fits. Please recalibrate.",
     frame_timeout: "We couldn't see your face for 30 seconds.",
     calibration_failed: "Calibration failed too many times. Check your lighting and try again.",
     socket_closed: "The connection was closed.",
