@@ -16,9 +16,3 @@ test('is a 4x4 grid evenly spaced from 0.1 to 0.9 on each axis', () => {
     assert.equal(t.y, axis[Math.floor(i / 4)]);
   });
 });
-
-test('every coordinate is strictly inside the viewport', () => {
-  for (const t of calibrationTargets()) {
-    assert.ok(t.x > 0 && t.x < 1 && t.y > 0 && t.y < 1);
-  }
-});
