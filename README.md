@@ -75,6 +75,21 @@ If the page cannot connect:
 | "Could not reach the gaze-analysis service" | The WebSocket was refused: the page's origin is not in `OCURATE_ALLOWED_ORIGINS`. Open the page as `localhost` (not `127.0.0.1`), or list that origin. |
 | Session ends right after the click | The token expired or was used already: click **Start reading test** again. Also happens when uvicorn runs with `--reload` and `OCURATE_DEV_MODE=1`. |
 
+## Gaze benchmark pages
+
+Dev tools for the service repo's gaze benchmark ([docs/gaze-benchmark.md](https://github.com/iMichael02/ocurate/blob/main/docs/gaze-benchmark.md), which defines what they send). The app does not link to them. **Leave the `benchmark/` folder out of any deployment.**
+
+| Page | Does | Server, run in the service repo |
+|---|---|---|
+| `benchmark/recorder.html` | Records a consented Learner: calibration dots, then a cue dot on each Cell | `python -m benchmark.record …` (port 8765) |
+| `benchmark/timing.html` | Times `detect()` without and with eye centres | `python -m benchmark.browser_timing` (port 8766) |
+
+1. In the service repo, start the server for the page. It prints the address to open.
+2. In this repo, run `npm run dev`.
+3. Open that address, for example http://localhost:5173/benchmark/recorder.html.
+
+Open the page as `localhost`, not `127.0.0.1`: the server answers only the origin given by its `--origin` option (default `http://localhost:5173`). For another server port add `?server=http://localhost:PORT`; only addresses on this computer are accepted. The recorder holds face landmarks in memory and posts them once, at the end, to that local server. Nothing is stored in the browser.
+
 ## Screen size
 
 - **Breakpoints:** the Session screen has one, at 600px wide (`@media (max-width: 600px)` in `css/styles.css`, mirrored by `cell-size.js`). Under it the reading stats wrap on two lines, there is less space around the Passage and the dialogs, and every button is at least 44x44px. The start screen uses Bootstrap's `sm` breakpoint (576px) to stack its buttons and trim padding.
@@ -108,6 +123,7 @@ CI runs the same lint and tests on every push.
 |---|---|
 | `index.html` | All screens: start, calibration overlay, reading, results and "session ended" modals |
 | `css/styles.css` | The Ocurate theme on top of Bootstrap, plus the Session screen, the calibration overlay and the modals' fixes |
+| `benchmark/` | Gaze benchmark pages (dev tools, not deployed); see [Gaze benchmark pages](#gaze-benchmark-pages) |
 | `js/config.js` | Settings: mock on/off, service URLs, frame rate, calibration timing |
 | `js/app.js` | Entry point: wires the modules below together |
 | `js/state.js` | Shared Session state and small helpers |

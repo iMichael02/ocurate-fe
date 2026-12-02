@@ -37,6 +37,7 @@ Use the glossary in the service's `CONTEXT.md` in code and UI text: **Learner**,
 ## Privacy
 
 - Raw video and eye crops never leave the device. No uploads, no canvas snapshots sent anywhere, no recording.
+- One exception sends landmarks outside a Session: the gaze benchmark recorder (`benchmark/recorder.html`). It records only a Learner who gave written consent, holds frames in memory, and posts them once to a recorder server on the same computer (never any other host). It sends no images or video. Keep it that way, do not link to `benchmark/` from the app, and do not deploy that folder.
 - Do not log landmarks, tokens or results (including to `console` in committed code).
 - Do not persist calibration data, landmarks or tokens in `localStorage`, `sessionStorage`, IndexedDB or cookies.
 

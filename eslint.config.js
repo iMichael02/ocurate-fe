@@ -5,7 +5,7 @@ export default [
   { ignores: ["node_modules/", "public/"] },
   js.configs.recommended,
   {
-    files: ["js/**/*.js"],
+    files: ["js/**/*.js", "benchmark/**/*.js"],
     languageOptions: { globals: globals.browser },
   },
   {
