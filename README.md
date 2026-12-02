@@ -1,6 +1,6 @@
 # Ocurate frontend
 
-Plain HTML + CSS + JavaScript (ES modules, no build step) for the Ocurate Braille reading test.
+Plain HTML + JavaScript (ES modules, no build step) styled with Bootstrap 5.3 (CSS only) for the Ocurate Braille reading test.
 It follows the browser ↔ service contract in the service repo's [docs/websocket-protocol.md](https://github.com/iMichael02/ocurate/blob/main/docs/websocket-protocol.md).
 
 ## Run it
@@ -77,7 +77,8 @@ If the page cannot connect:
 
 ## Screen size
 
-- **Breakpoint:** one at 600px wide (`@media (max-width: 600px)` in `css/styles.css`). Under it the start btns are stacked and at least 44x44px, the reading stats wrap on two lines, and there is less space around the Passage and the dialogs. Above 600px the layout is the same as before (btns stay 42px tall).
+- **Breakpoints:** the Session screen has one, at 600px wide (`@media (max-width: 600px)` in `css/styles.css`, mirrored by `cell-size.js`). Under it the reading stats wrap on two lines, there is less space around the Passage and the dialogs, and every button is at least 44x44px. The start screen uses Bootstrap's `sm` breakpoint (576px) to stack its buttons and trim padding.
+- **Bootstrap:** only its CSS is loaded, from jsDelivr, pinned to one version with an integrity hash (see `index.html`). It is not served from `node_modules`, like MediaPipe and the font. The page needs network access for the styling, as it already did for the font. Bootstrap's JavaScript is not used: the modals are its CSS only, shown and hidden with the `hidden` class, and `js/ui/focus-trap.js` handles focus. Do not add Bootstrap's JavaScript modal: it changes `body` padding and overflow, which would resize the page and abandon a Session.
 - **Session height:** the Session screen uses `100svh` (the viewport with the mobile address bar shown), with `100vh` as fallback. The page never scrolls during a Session.
 - **Min Cell size:** 32px wide and tall, in `MIN_CELL_PX` (`js/session/cell-size.js`). It is provisional. It is a min for the Cell Layout to be measurable, not a guarantee of gaze accuracy.
 - **Screen too small:** when **Start reading test** is clicked, the page works out the Cell size for the current window. If it is under 32px, no Session is created (no token, no socket) and the start screen says to use a bigger window or screen, or to turn the phone sideways. `cell-size.js` copies the `--cell-w` formula from the CSS, so change both together.
@@ -106,7 +107,7 @@ CI runs the same lint and tests on every push.
 | File | What it does |
 |---|---|
 | `index.html` | All screens: start, calibration overlay, reading, results and "session ended" modals |
-| `css/styles.css` | Styles (colors are variables at the top) |
+| `css/styles.css` | The Ocurate theme on top of Bootstrap, plus the Session screen, the calibration overlay and the modals' fixes |
 | `js/config.js` | Settings: mock on/off, service URLs, frame rate, calibration timing |
 | `js/app.js` | Entry point: wires the modules below together |
 | `js/state.js` | Shared Session state and small helpers |
