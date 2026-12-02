@@ -21,7 +21,9 @@ html, body { margin: 0; }
 /* The start screen scrolls when the window is short. The Session screen must not scroll
    (a scroll abandons the Session), so it locks the viewport to the window. */
 body { min-height: 100vh; }
-body.in-session { height: 100vh; overflow: hidden; }
+/* svh is the viewport with the mobile address bar shown. It does not change when the bar moves,
+   so the Cells keep their place and always fit. dvh would move them. vh is the fallback. */
+body.in-session { height: 100vh; height: 100svh; overflow: hidden; }
 html:has(body.in-session) { overflow: hidden; }
 
 body {
@@ -126,7 +128,11 @@ h2 { font-size: 18px; }
 
 /* ===== Session screen (reading): the Passage fills the viewport ===== */
 body.in-session .topbar { display: none; }
-#screen-session { padding: 0; align-items: stretch; position: relative; }
+#screen-session {
+  padding: 0; align-items: stretch; position: relative;
+  --bar-h: 56px; /* height of each reading bar, kept free above and below the Passage */
+  --pad: 24px;   /* space around the Passage and inside the bars */
+}
 /* Kept in the layout (not display:none) so MediaPipe keeps getting frames; never visible. */
 .sr-video {
   position: absolute; width: 1px; height: 1px;
@@ -136,13 +142,23 @@ body.in-session .topbar { display: none; }
 /* Each Braille Cell is its own box so the browser can measure its rectangle. */
 .passage {
   /* Cells scale so the whole Passage fills the viewport (set --cols and --rows from JS). */
-  --cell-w: min(calc((100vw - 48px) / var(--cols)), calc((100vh - 160px) / var(--rows) / 1.4));
+  --cell-w: min(
+    calc((100vw - 2 * var(--pad)) / var(--cols)),
+    calc((100vh - 2 * var(--bar-h) - 2 * var(--pad)) / var(--rows) / 1.4));
   flex: 1;
   display: grid;
   gap: 6px 2px;
   justify-content: center;
   align-content: center;
   user-select: none;
+}
+/* A custom property takes any value, so the vh fallback needs @supports (see body.in-session). */
+@supports (height: 100svh) {
+  .passage {
+    --cell-w: min(
+      calc((100vw - 2 * var(--pad)) / var(--cols)),
+      calc((100svh - 2 * var(--bar-h) - 2 * var(--pad)) / var(--rows) / 1.4));
+  }
 }
 .cell {
   width: var(--cell-w); height: calc(var(--cell-w) * 1.36);
@@ -158,7 +174,7 @@ body.in-session .topbar { display: none; }
 /* ===== Reading indicators ===== */
 .read-bar {
   position: absolute; left: 0; right: 0;
-  height: 56px; padding: 0 24px;
+  height: var(--bar-h); padding: 0 var(--pad);
   display: flex; align-items: center; gap: 24px;
 }
 .read-bar-top { top: 0; justify-content: space-between; }
@@ -206,10 +222,13 @@ body.in-session .topbar { display: none; }
 .calib-failed {
   position: absolute; bottom: 12%; left: 50%;
   transform: translateX(-50%);
+  width: min(480px, calc(100% - 32px)); /* without it the text wraps into a narrow column */
   text-align: center;
 }
 
 /* ===== Calibration guide (separate screen before the dots) ===== */
+/* The guide and the calibration result must fit the screen: they cannot scroll, because any
+   scroll after the Cell Layout is sent abandons the Session (js/session/guards.js). */
 .calib-guide {
   position: fixed; inset: 0; z-index: 60;
   background: #0f172a; color: #fff;
@@ -235,9 +254,17 @@ body.in-session .topbar { display: none; }
   padding: 28px 24px 24px;
   text-align: center;
   box-shadow: var(--shadow);
+  /* On a short screen the card scrolls. That is safe: these modals open once the Session is
+     done or ended, and then a scroll no longer sends viewport_changed. */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .modal-x {
-  position: absolute; top: 10px; right: 12px;
+  position: absolute; top: 4px; right: 4px;
+  width: 44px; height: 44px; /* big enough to tap */
+  display: grid; place-items: center;
   border: 0; background: none; font-size: 22px;
   color: var(--muted); cursor: pointer;
 }
@@ -265,3 +292,22 @@ body.in-session .topbar { display: none; }
 .result-list li span { color: var(--muted); }
 .result-note { margin: -8px 0 20px; text-align: left; line-height: 1.5; }
 
+
+/* ===== Small screens (600px and less) ===== */
+@media (max-width: 600px) {
+  /* The four reading stats go on two lines, so the top bar is taller. */
+  #screen-session { --bar-h: 64px; --pad: 16px; }
+  .read-bar-top { flex-wrap: wrap; justify-content: space-around; align-content: center; gap: 2px 16px; }
+  .read-stat { font-size: 14px; gap: 6px; }
+  /* Calibration guide and result: less space around the text so it fits a phone. */
+  .calib-guide { padding: 16px; }
+  .guide-card p { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+  /* Start screen: less side space, the top bar can wrap, and the btns are stacked, full width. */
+  .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+  .badge { white-space: nowrap; }
+  .screen { padding: 16px; } /* #screen-session keeps 0, its id rule wins */
+  .card { padding: 16px; }
+  .actions { flex-direction: column; }
+  /* Touch size for every btn on small screens. */
+  .btn { min-width: 44px; min-height: 44px; }
+}
