@@ -17,7 +17,7 @@ function hideError() {
 /** @param {(showError: (text: string) => void) => void} onStart called when the Learner clicks Start */
 export function initStartScreen(onStart) {
   $("mode-badge").textContent = CONFIG.useMock ? "Mock service" : "Live service";
-  $("mode-badge").className = `badge ${CONFIG.useMock ? "badge-muted" : "badge-live"}`;
+  $("mode-badge").className = `badge rounded-pill text-nowrap ${CONFIG.useMock ? "text-bg-secondary" : "text-bg-success"}`;
 
   $("btn-camera").addEventListener("click", async () => {
     hideError();
