@@ -1,6 +1,6 @@
 # Ocurate frontend
 
-Plain HTML + CSS + JavaScript (ES modules, no build step) for the Ocurate Braille reading test.
+Plain HTML + JavaScript (ES modules, no build step) styled with Bootstrap 5.3 (CSS only) for the Ocurate Braille reading test.
 It follows the browser ↔ service contract in the service repo's [docs/websocket-protocol.md](https://github.com/iMichael02/ocurate/blob/main/docs/websocket-protocol.md).
 
 ## Run it
@@ -90,6 +90,19 @@ Dev tools for the service repo's gaze benchmark ([docs/gaze-benchmark.md](https:
 
 Open the page as `localhost`, not `127.0.0.1`: the server answers only the origin given by its `--origin` option (default `http://localhost:5173`). For another server port add `?server=http://localhost:PORT`; only addresses on this computer are accepted. The recorder holds face landmarks in memory and posts them once, at the end, to that local server. Nothing is stored in the browser.
 
+## Screen size
+
+- **Breakpoints:** the Session screen has one, at 600px wide (`@media (max-width: 600px)` in `css/styles.css`, mirrored by `cell-size.js`). Under it the reading stats wrap on two lines, there is less space around the Passage and the dialogs, and every button is at least 44x44px. The start screen uses Bootstrap's `sm` breakpoint (576px) to stack its buttons and trim padding.
+- **Bootstrap:** only its CSS is loaded, from jsDelivr, pinned to one version with an integrity hash (see `index.html`). It is not served from `node_modules`, like MediaPipe and the font. The page needs network access for the styling, as it already did for the font. Bootstrap's JavaScript is not used: the modals are its CSS only, shown and hidden with the `hidden` class, and `js/ui/focus-trap.js` handles focus. Do not add Bootstrap's JavaScript modal: it changes `body` padding and overflow, which would resize the page and abandon a Session.
+- **Session height:** the Session screen uses `100svh` (the viewport with the mobile address bar shown), with `100vh` as fallback. The page never scrolls during a Session.
+- **Min Cell size:** 32px wide and tall, in `MIN_CELL_PX` (`js/session/cell-size.js`). It is provisional. It is a min for the Cell Layout to be measurable, not a guarantee of gaze accuracy.
+- **Screen too small:** when **Start reading test** is clicked, the page works out the Cell size for the current window. If it is under 32px, no Session is created (no token, no socket) and the start screen says to use a bigger window or screen, or to turn the phone sideways. `cell-size.js` copies the `--cell-w` formula from the CSS, so change both together.
+- **Limits:**
+  - The mobile address bar can still end a Session: when it shows or hides, the browser fires `resize`, which sends `viewport_changed`. CSS can't stop that.
+  - Rotating the screen during a Session ends it too (the msg says so). Rotating after the click on Start but before the Cell Layout is sent is not caught: the size check used the old orientation.
+  - Screens under about 300px tall can cut the calibration guide and result, which can't scroll during a Session.
+  - Not tested on a real phone yet, only in Chrome at fixed sizes.
+
 ## Test
 
 ```
@@ -109,7 +122,7 @@ CI runs the same lint and tests on every push.
 | File | What it does |
 |---|---|
 | `index.html` | All screens: start, calibration overlay, reading, results and "session ended" modals |
-| `css/styles.css` | Styles (colors are variables at the top) |
+| `css/styles.css` | The Ocurate theme on top of Bootstrap, plus the Session screen, the calibration overlay and the modals' fixes |
 | `benchmark/` | Gaze benchmark pages (dev tools, not deployed); see [Gaze benchmark pages](#gaze-benchmark-pages) |
 | `js/config.js` | Settings: mock on/off, service URLs, frame rate, calibration timing |
 | `js/app.js` | Entry point: wires the modules below together |
@@ -121,6 +134,7 @@ CI runs the same lint and tests on every push.
 | `js/session/layout.js` | Draws the Passage and measures the `layout` message |
 | `js/session/guards.js` | Resize/scroll/fullscreen, Escape and mock-pointer listeners |
 | `js/session/send.js` | Sends a message; a broken socket ends the Session |
+| `js/session/cell-size.js` | Min Cell size (32px) and the check that blocks Start on a too small screen (no DOM) |
 | `js/session/accuracy.js` | Gaze accuracy figures: calibration error and cursor check in Cells (no DOM) |
 | `js/calibration/calibration-flow.js` | The 16-dot calibration and the service's verdict |
 | `js/reading/reading-ui.js` | Live reading feedback (fixated Cell, progress) |

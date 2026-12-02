@@ -6,56 +6,62 @@
   <title>Ocurate · Braille Reading</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5.3 (CSS only, no JavaScript: modals and focus are handled by js/ui/focus-trap.js).
+       Pinned, with an integrity hash. css/styles.css comes after it and holds the theme and the Session screen. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
   <!-- ===== Top bar ===== -->
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-logo" aria-hidden="true">◉</span>
+  <header class="topbar navbar bg-white border-bottom flex-wrap gap-2 px-3 px-sm-4 py-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="brand-logo rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" aria-hidden="true">◉</span>
       <div>
-        <div class="brand-name">Ocurate</div>
-        <div class="brand-sub">Braille Reading Performance</div>
+        <div class="fw-bold">Ocurate</div>
+        <div class="small text-body-secondary">Braille Reading Performance</div>
       </div>
     </div>
-    <div class="topbar-right">
-      <span id="mode-badge" class="badge badge-muted">Mock service</span>
-      <span id="rec-badge" class="badge badge-rec hidden">● Recording <span id="rec-time">00:00</span></span>
+    <div class="d-flex gap-2">
+      <span id="mode-badge" class="badge rounded-pill text-bg-secondary text-nowrap">Mock service</span>
+      <span id="rec-badge" class="badge rounded-pill text-bg-danger text-nowrap hidden">● Recording <span id="rec-time">00:00</span></span>
     </div>
   </header>
 
   <!-- ===== Screen 1: Start ===== -->
-  <main id="screen-start" class="screen">
-    <section class="card start-card">
-      <h1>Braille reading test</h1>
-      <p class="muted">
-        We track where your eyes go while you read the Braille passage.
-        Your video never leaves this browser — only a few face landmarks are sent.
-      </p>
+  <main id="screen-start" class="screen p-3 p-sm-4">
+    <section class="card start-card w-100 border-0 shadow-sm">
+      <div class="card-body p-3 p-sm-4">
+        <h1 class="h3">Braille reading test</h1>
+        <p class="text-body-secondary">
+          We track where your eyes go while you read the Braille passage.
+          Your video never leaves this browser — only a few face landmarks are sent.
+        </p>
 
-      <ol class="steps">
-        <li><strong>Calibrate</strong> — look at 16 dots, one after another.</li>
-        <li><strong>Read</strong> — read the passage from the first cell to the last: left to right along each row, then down to the next row.</li>
-        <li><strong>Results</strong> — see your reading speed and eye movements.</li>
-      </ol>
+        <ol class="lh-lg ps-4">
+          <li><strong>Calibrate</strong> — look at 16 dots, one after another.</li>
+          <li><strong>Read</strong> — read the passage from the first cell to the last: left to right along each row, then down to the next row.</li>
+          <li><strong>Results</strong> — see your reading speed and eye movements.</li>
+        </ol>
 
-      <div class="tips">
-        <span>📷 Camera required</span>
-        <span>💡 Good, even lighting</span>
-        <span>🖥️ Keep the window size fixed</span>
+        <div class="d-flex flex-wrap gap-3 small text-body-secondary mt-2 mb-3">
+          <span>📷 Camera required</span>
+          <span>💡 Good, even lighting</span>
+          <span>🖥️ Keep the window size fixed</span>
+        </div>
+
+        <div class="camera-preview position-relative overflow-hidden rounded-3 mx-auto mb-3">
+          <video id="preview-video" autoplay playsinline muted></video>
+          <div id="camera-status" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center small text-white-50">Camera off</div>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-end gap-2">
+          <button id="btn-camera" class="btn btn-outline-primary">Enable camera</button>
+          <button id="btn-start" class="btn btn-primary" disabled>▶ Start reading test</button>
+        </div>
+        <p id="start-error" class="text-danger small mt-3 mb-0 hidden"></p>
       </div>
-
-      <div class="camera-preview">
-        <video id="preview-video" autoplay playsinline muted></video>
-        <div id="camera-status" class="camera-status">Camera off</div>
-      </div>
-
-      <div class="actions">
-        <button id="btn-camera" class="btn btn-secondary">Enable camera</button>
-        <button id="btn-start" class="btn btn-primary" disabled>▶ Start reading test</button>
-      </div>
-      <p id="start-error" class="error hidden"></p>
     </section>
   </main>
 
@@ -69,22 +75,22 @@
 
     <!-- Indicators sit outside the Passage so they never change the Cell Layout -->
     <div class="read-bar read-bar-top">
-      <span class="read-stat read-order"><span class="muted small">Reading order</span> <b aria-label="Read left to right, then down to the next row">→ then ↓</b></span>
-      <span class="read-stat"><span class="muted small">Time</span> <b id="read-time" role="timer" aria-label="Elapsed time">00:00</b></span>
-      <span class="read-stat"><span class="muted small">Position</span> <b id="read-cell">—</b></span>
-      <span class="read-stat"><span class="muted small">Fixations</span> <b id="read-fixations">0</b></span>
+      <span class="read-stat read-order"><span class="small text-body-secondary">Reading order</span> <b aria-label="Read left to right, then down to the next row">→ then ↓</b></span>
+      <span class="read-stat"><span class="small text-body-secondary">Time</span> <b id="read-time" role="timer" aria-label="Elapsed time">00:00</b></span>
+      <span class="read-stat"><span class="small text-body-secondary">Position</span> <b id="read-cell">—</b></span>
+      <span class="read-stat"><span class="small text-body-secondary">Fixations</span> <b id="read-fixations">0</b></span>
     </div>
     <div class="read-bar read-bar-bottom">
-      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="read-progress">
+      <div class="progress w-100" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="read-progress">
         <div id="read-progress-bar" class="progress-bar"></div>
       </div>
-      <span class="muted small"><span id="read-progress-label">Look at the first cell to begin</span> · Esc to quit</span>
+      <span class="small text-body-secondary"><span id="read-progress-label">Look at the first cell to begin</span> · Esc to quit</span>
     </div>
 
     <!-- Calibration guide: its own screen, shown before the dots -->
-    <div id="calib-guide" class="calib-guide hidden" role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text">
-      <div class="guide-card">
-        <h2 id="guide-title">Calibration</h2>
+    <div id="calib-guide" class="calib-guide position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3 p-sm-4 text-white hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-text">
+      <div class="guide-card text-center">
+        <h2 id="guide-title" class="h5">Calibration</h2>
         <p id="guide-text">
           16 dots will appear on the screen, one at a time. Look at each dot while it shrinks.
           When it disappears, the next dot appears. Keep your head still and your face in view.
@@ -94,15 +100,15 @@
     </div>
 
     <!-- Calibration result: the held-out gaze error, then continue or start a new Session -->
-    <div id="calib-ready" class="calib-guide hidden" role="dialog" aria-modal="true" aria-labelledby="calib-ready-title" aria-describedby="calib-ready-text">
-      <div class="guide-card">
-        <h2 id="calib-ready-title">Calibration complete</h2>
+    <div id="calib-ready" class="calib-guide position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3 p-sm-4 text-white hidden" role="dialog" aria-modal="true" aria-labelledby="calib-ready-title" aria-describedby="calib-ready-text">
+      <div class="guide-card text-center">
+        <h2 id="calib-ready-title" class="h5">Calibration complete</h2>
         <p id="calib-ready-text"></p>
         <p>Using a mouse? Rest the pointer on the first Braille Cell while you look at it to start reading.
           This optional check compares the tracked gaze with your pointer.</p>
-        <div class="guide-actions">
+        <div class="d-flex flex-wrap justify-content-center gap-2">
           <button id="btn-calib-continue" class="btn btn-primary">Continue</button>
-          <button id="btn-calib-over" class="btn btn-secondary">Start over</button>
+          <button id="btn-calib-over" class="btn btn-outline-light">Start over</button>
         </div>
       </div>
     </div>
@@ -111,11 +117,11 @@
     <div id="calibration" class="calibration hidden">
       <div class="calib-info">
         <p id="calib-text"></p>
-        <p id="calib-attempt" class="muted small"></p>
+        <p id="calib-attempt" class="small text-white-50"></p>
       </div>
       <div id="calib-target" class="calib-target"></div>
       <div id="calib-grid" class="calib-grid"></div>
-      <div id="calib-failed" class="calib-failed hidden">
+      <div id="calib-failed" class="calib-failed text-center hidden">
         <p id="calib-failed-text"></p>
         <button id="btn-calib-retry" class="btn btn-primary">Try again</button>
       </div>
@@ -123,42 +129,51 @@
   </main>
 
   <!-- ===== Results modal ===== -->
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <button id="btn-modal-close" class="modal-x" aria-label="Close">×</button>
-      <div class="trophy" aria-hidden="true">🏆</div>
-      <h2 id="modal-title">Reading complete!</h2>
-      <p class="muted">Here are your results</p>
+  <!-- Bootstrap modal CSS only: d-block shows it, the .hidden class (css/styles.css) hides it. -->
+  <div id="modal" class="modal d-block hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow text-center">
+        <div class="modal-body p-4 pt-4">
+          <button id="btn-modal-close" type="button" class="btn-close" aria-label="Close"></button>
+          <div class="trophy rounded-circle bg-success-subtle d-flex align-items-center justify-content-center mx-auto mb-2" aria-hidden="true">🏆</div>
+          <h2 id="modal-title" class="h5">Reading complete!</h2>
+          <p class="text-body-secondary">Here are your results</p>
 
-      <div class="headline">
-        <div class="muted small">Reading speed</div>
-        <div class="headline-value"><span id="res-cpm">—</span> <small>chars / min</small></div>
-        <div class="muted small"><span id="res-wpm">—</span> words / min</div>
+          <div class="bg-primary-subtle rounded-3 p-3 my-3">
+            <div class="small text-body-secondary">Reading speed</div>
+            <div class="fs-2 fw-bold text-primary"><span id="res-cpm">—</span> <small class="fs-6 fw-medium text-body-secondary">chars / min</small></div>
+            <div class="small text-body-secondary"><span id="res-wpm">—</span> words / min</div>
+          </div>
+
+          <ul class="list-group list-group-flush text-start small mb-3">
+            <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">⏱ Reading time</span><b id="res-time">—</b></li>
+            <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">➡ Saccades</span><b id="res-saccades">—</b></li>
+            <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">↩ Regressions</span><b id="res-regressions">—</b></li>
+            <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">⤼ Skipped characters</span><b id="res-skipped">—</b></li>
+            <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">◎ Cells fixated</span><b id="res-sequence">—</b></li>
+            <li class="list-group-item d-flex justify-content-between px-0"><span class="text-body-secondary">⌖ Calibration error</span><b id="res-calib-error">—</b></li>
+            <li id="res-cursor-row" class="list-group-item d-flex justify-content-between px-0 hidden"><span class="text-body-secondary">⇱ Cursor check</span><b id="res-cursor">—</b></li>
+          </ul>
+          <p class="small text-body-secondary text-start">Calibration error: how closely gaze tracking fit your calibration
+            dots, on frames it did not learn from. Cursor check: how far the tracked gaze was from your mouse
+            pointer when reading began. Both are shown in Braille Cells.</p>
+
+          <button id="btn-again" class="btn btn-primary w-100">New session</button>
+        </div>
       </div>
-
-      <ul class="result-list">
-        <li><span>⏱ Reading time</span><b id="res-time">—</b></li>
-        <li><span>➡ Saccades</span><b id="res-saccades">—</b></li>
-        <li><span>↩ Regressions</span><b id="res-regressions">—</b></li>
-        <li><span>⤼ Skipped characters</span><b id="res-skipped">—</b></li>
-        <li><span>◎ Cells fixated</span><b id="res-sequence">—</b></li>
-        <li><span>⌖ Calibration error</span><b id="res-calib-error">—</b></li>
-        <li id="res-cursor-row" class="hidden"><span>⇱ Cursor check</span><b id="res-cursor">—</b></li>
-      </ul>
-      <p class="muted small result-note">Calibration error: how closely gaze tracking fit your calibration
-        dots, on frames it did not learn from. Cursor check: how far the tracked gaze was from your mouse
-        pointer when reading began. Both are shown in Braille Cells.</p>
-
-      <button id="btn-again" class="btn btn-primary btn-block">New session</button>
     </div>
   </div>
 
   <!-- ===== Abandoned modal ===== -->
-  <div id="modal-abandoned" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h2>Session ended</h2>
-      <p id="abandoned-text" class="muted"></p>
-      <button id="btn-abandoned-ok" class="btn btn-primary btn-block">Start over</button>
+  <div id="modal-abandoned" class="modal d-block hidden" role="dialog" aria-modal="true" aria-labelledby="abandoned-title" aria-describedby="abandoned-text" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow text-center">
+        <div class="modal-body p-4">
+          <h2 id="abandoned-title" class="h5">Session ended</h2>
+          <p id="abandoned-text" class="text-body-secondary"></p>
+          <button id="btn-abandoned-ok" class="btn btn-primary w-100">Start over</button>
+        </div>
+      </div>
     </div>
   </div>
 

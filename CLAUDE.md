@@ -4,7 +4,7 @@ Browser client for Ocurate, a webcam-based Braille reading tracker. The gaze-ana
 
 ## Stack rules
 
-- **Plain HTML, CSS and JavaScript only.** Use ES modules (`<script type="module">`), `fetch` and the browser's `WebSocket`. Do not add a framework (React, Vue, etc.), TypeScript, a bundler, a transpiler or a CSS preprocessor.
+- **Plain HTML and JavaScript, styled with Bootstrap 5.3's CSS.** Use ES modules (`<script type="module">`), `fetch` and the browser's `WebSocket`. Do not add a framework (React, Vue, etc.), TypeScript, a bundler, a transpiler or a CSS preprocessor. Load only Bootstrap's CSS, from the pinned CDN link in `index.html`, never its JavaScript (its modal changes `body` overflow and padding, which resizes the page and abandons a Session). Put app-specific rules in `css/styles.css`. The Session screen (`.passage`, `.cell`, the reading bars and the calibration overlay) stays custom: `js/session/cell-size.js` mirrors its sizes.
 - **Node.js is tooling only.** It serves the files in development and installs libraries (MediaPipe Tasks Vision). No application code runs on Node, and the browser must load the app as shipped, with no build step.
 - A new npm dependency needs a reason. Prefer the platform. Import libraries from `node_modules` through ES module paths or an import map.
 - Camera access requires `localhost` or HTTPS.

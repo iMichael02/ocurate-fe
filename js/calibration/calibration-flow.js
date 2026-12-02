@@ -5,14 +5,14 @@ import { $, state, setPhase, sleep, round } from "../state.js";
 import { startRecording } from "../ui/session-ui.js";
 import { safeSend } from "../session/send.js";
 import { calibrationError, formatCells } from "../session/accuracy.js";
+import { openDialog, closeDialog } from "../ui/focus-trap.js";
 
 const GRID = [0.1, 0.1 + 0.8 / 3, 0.1 + 1.6 / 3, 0.9];
 const CALIB_POINTS = GRID.flatMap((y) => GRID.map((x) => ({ x, y }))); // row by row, index 0–15
 
 export function showCalibrationGuide() {
   setPhase("guide");
-  $("calib-guide").classList.remove("hidden");
-  $("btn-calib-start").focus();
+  openDialog($("calib-guide"), $("btn-calib-start"));
 }
 
 // One dot at a time: it appears, shrinks until it is gone, and only then does the next one appear.
@@ -98,14 +98,13 @@ function onCalibrationReady(msg) {
       + (error.poor
         ? "That is more than one Cell, so reading may often be tracked on the wrong Cell. Start over to recalibrate."
         : "That is good enough to read.");
-  $("calib-ready").classList.remove("hidden");
-  $("btn-calib-continue").focus();
+  openDialog($("calib-ready"), $("btn-calib-continue"));
 }
 
 function onCalibrated() {
   if (state.phase !== "calibration_ready") return;
   if (!safeSend({ type: "calibration_done" })) return;
-  $("calib-ready").classList.add("hidden");
+  closeDialog($("calib-ready"));
   $("calibration").classList.add("hidden");
   setPhase("reading");
   startRecording();
@@ -135,7 +134,7 @@ export function onCalibrationStatus(msg) {
 
 export function initCalibration() {
   $("btn-calib-start").addEventListener("click", () => {
-    $("calib-guide").classList.add("hidden");
+    closeDialog($("calib-guide"));
     runCalibration();
   });
   $("btn-calib-continue").addEventListener("click", onCalibrated);
